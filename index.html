@@ -1,0 +1,81 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yashfa & Adil, 2027</title>
+<meta name="claude:search" content="A New Year surprise page with a passkey, a turning clock of months, fireworks, a dance, sky lanterns, a ring question and a letter.">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda&family=Caveat&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff3e4;--rose:#f26d9b;--gold:#ffd27a;--night:#1b0f30;--paper:#f8ecd9}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:18px 'Bodoni Moda',serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);box-sizing:border-box}
+main>*{pointer-events:auto;margin:0}
+h1{font-size:30px;font-weight:400}
+button,input{font:inherit;border:0;border-radius:40px;padding:12px 24px;background:var(--paper);color:#3a1430}
+.pink{background:var(--rose)}
+.pad{display:grid;grid-template-columns:repeat(3,58px);gap:10px}
+.pad button{height:58px;padding:0;background:#ffffff1c;color:var(--ink)}
+.card{background:var(--paper);color:#3a1430;padding:10px 10px 6px;width:180px;font:22px Caveat,cursive;transform:rotate(-3deg)}
+.ph{height:200px;background:#6b3a78 center 30%/cover;display:grid;place-items:center;font-size:60px}
+.clock{width:200px;height:200px;border-radius:50%;background:#ffe9bd;box-shadow:0 0 40px var(--gold);position:relative}
+.clock i{position:absolute;left:98px;bottom:100px;width:4px;height:80px;background:var(--rose);transform-origin:bottom}
+.globe{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,#9bc4ff33 60%);font-size:80px;line-height:200px;border-bottom:20px solid var(--gold)}
+.dance{font-size:110px}.spin{animation:s 2s linear infinite}@keyframes s{to{transform:rotateY(360deg)}}
+.heart{display:grid;grid-template-columns:repeat(5,52px);gap:5px}
+.heart .ph{height:60px;font-size:20px;border:3px solid var(--paper)}
+.q button{display:block;width:280px;margin:8px auto;font-size:16px}video{height:52vh;max-width:90vw;border-radius:16px}#snd{position:fixed;right:12px;top:calc(8px + env(safe-area-inset-top));padding:8px 14px}
+.letter{max-height:70vh;overflow:auto;background:var(--paper);color:#3a1430;font:22px Caveat,cursive;text-align:left;padding:22px;max-width:330px}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+<canvas></canvas><main></main>
+<script>
+// Yahan badlo: PHOTOS mein 12 tak images (data: URI)
+const HER='Adil', ME='Yashfa', KEY='2027', PHOTOS=Array.from({length:9},(_,i)=>`p${i}.jpg`);
+const au=new Audio('song.mp3');au.loop=true;
+const M=Array.from({length:9},(_,i)=>'Memory '+(i+1));
+const CAP=['A night to remember','Cutting it together','Shy together','Under the winter sun','Smiles in the gazebo','Close to you','Hand in hand','Our meetups','Made for each other'];
+const app=document.querySelector('main'),c=document.querySelector('canvas'),x=c.getContext('2d');
+const $=s=>app.querySelector(s), show=h=>app.innerHTML=h;
+const ph=i=>`<div class="ph" style="background-image:url(${PHOTOS[i%9]})"></div>`;
+const next=(f,t='Keep going')=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{mode='';f()};app.append(b)};
+let W,H,mode='',parts=[],lamps=[];
+const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight};onresize=size;size();
+function boom(px,py){const h=Math.random()*360;for(let i=0;i<60;i++){const a=i/9.55,s=1+Math.random()*3;parts.push({x:px,y:py,dx:Math.cos(a)*s,dy:Math.sin(a)*s,l:60,c:`hsl(${h} 90% 75%)`})}}
+const city=Array.from({length:260},(_,i)=>[Math.random(),.65+Math.random()*.33]);
+(function draw(t){
+x.fillStyle='rgba(27,15,48,.3)';x.fillRect(0,0,W,H);
+x.fillStyle='#ffd27a55';city.forEach(p=>x.fillRect(p[0]*W,p[1]*H,3,4));
+if(mode=='fire'&&Math.random()<.05)boom(Math.random()*W,Math.random()*H*.55);
+parts=parts.filter(p=>p.l-->0);parts.forEach(p=>{p.x+=p.dx;p.y+=p.dy;p.dy+=.03;x.fillStyle=p.c;x.fillRect(p.x,p.y,3,3)});
+lamps.forEach(l=>{l.y-=.7;if(l.y<-80)l.y=H+40;x.fillStyle='#ffb45e';x.beginPath();x.roundRect?x.roundRect(l.x-30,l.y,60,72,22):x.rect(l.x-30,l.y,60,72);x.fill();x.fillStyle='#3a1430';x.font='15px Caveat';x.textAlign='center';l.t.split(' ').forEach((s,i)=>x.fillText(s,l.x,l.y+30+i*16,56))});
+requestAnimationFrame(draw)})();
+let down=false;c.onpointerdown=e=>{down=true;if(mode=='fire')boom(e.clientX,e.clientY)};onpointerup=()=>down=false;
+c.onpointermove=e=>{if(down&&mode=='draw')parts.push({x:e.clientX,y:e.clientY,dx:0,dy:-.02,l:400,c:'#ffe3a1'})};
+
+function lock(){let v='';show(`<img src="p8.jpg" alt="Yashfa and Adil" style="width:120px;height:120px;border-radius:50%;object-fit:cover;object-position:50% 40%;border:3px solid var(--gold)"><h1>${HER},</h1><p>these four numbers open it</p><p id="d">○○○○</p><div class="pad">${[1,2,3,4,5,6,7,8,9,'?',0,'⌫'].map(n=>`<button>${n}</button>`).join('')}</div><p id="m"></p>`);
+$('.pad').onclick=e=>{if(!au.dataset.off)au.play().catch(()=>{});const k=e.target.textContent;if(e.target.tagName!='BUTTON')return;
+if(k=='?')return $('#m').textContent='Hint: the new year ♥';
+v=k=='⌫'?v.slice(0,-1):v+k;$('#d').textContent='●'.repeat(v.length)+'○'.repeat(4-v.length);
+if(v.length==4){if(v==KEY)quiz(0);else{v='';$('#d').textContent='○○○○';$('#m').textContent='Wrong code, try again'}}}}
+const Q=[['If Yashfa is upset, what will Adil do first?','Make her laugh','Listen quietly','Order food','Give a big hug'],
+['What is the best thing about us?','We make up quickly','We understand without speaking','We share every secret','We never get bored'],
+['Which memory is the most special?','The first meetup','The birthday night','Our walks','Every single one'],
+['After a fight, who makes up first?','Yashfa','Adil','Both together','Whoever misses more'],
+['What do we need most in 2027?','More dates','Long talks','Lots of prayers','All of this, together']];
+function quiz(i){const [q,...o]=Q[i];show(`<h1 style="font-size:23px">${q}</h1><div class="q">${o.map(t=>`<button>${t}</button>`).join('')}</div><p id="m">${i+1} / ${Q.length}</p>`);
+$('.q').onclick=e=>{if(e.target.tagName!='BUTTON')return;$('.q').onclick=null;e.target.className='pink';$('#m').textContent=['Aww, you got it ♥','Hmm, Yashfa knew that','Every one is special ♥','Whoever it is, just make up','Ameen ♥'][i];setTimeout(()=>i<4?quiz(i+1):clock(0),1200)}}
+function clip(n){au.pause();show(`<h1>Our moments</h1><video src="v${n}.mp4" controls playsinline autoplay></video>`);next(()=>{if(n<3)return clip(n+1);if(!au.dataset.off)au.play();dance()})}
+function clock(i){show(`<div class="clock"><i style="transform:rotate(${(i+4)*30}deg)"></i></div><div class="card">${ph(i)}${M[i]}<br>${CAP[i]}</div>`);next(()=>i<8?clock(i+1):names(),i<8?'Turn the hand':'It’s 12 o’clock')}
+function names(){mode='fire';show(`<h1 style="font-size:44px;color:var(--gold)">${HER}<br>&amp;<br>${ME}</h1><p>You were in every hour of 2026.</p>`);next(()=>clip(1))}
+function dance(){show(`<h1>Will you dance with me, Adil?</h1><div class="dance">💃🕺</div><button id="h">Press and hold</button>`);const d=$('.dance'),h=$('#h');h.onpointerdown=()=>d.classList.add('spin');h.onpointerup=h.onpointerleave=()=>d.classList.remove('spin');next(light)}
+function light(){parts=[];mode='draw';show('<h1>Draw something with light</h1><div style="height:45vh;pointer-events:none"></div>');next(wish,'Send it to the sky')}
+function wish(){show('<h1>Write one wish for 2027</h1><div style="height:35vh"></div><input id="w" maxlength="24" value="Always together" aria-label="Wish"><button class="pink" id="g">Let it fly</button>');$('#g').onclick=()=>lamps.push({x:40+Math.random()*(W-80),y:H*.7,t:$('#w').value});['Forever together','Your laughter','Find peace','Health and joy','Prayers answered','Fewer fights','Many meetups','Allah keep you'].forEach((t,i)=>lamps.push({x:40+(i%4)*(W-80)/3,y:H*.3+i*70,t}));next(gift)}
+function gift(){lamps=[];show('<h1>One more thing. Open it.</h1><button style="font-size:80px;background:none">🎁</button>');$('button').onclick=()=>{show('<div class="globe">👩‍❤️‍👨</div>');next(ask)}}
+function ask(){show('<h1>Will you stay by my side in 2027 too?</h1><div style="font-size:100px">💍</div><button class="pink" id="y">Yes</button><button id="n">No</button>');
+let k=1;const n=$('#n'),y=$('#y');n.onclick=n.onpointerenter=()=>{n.textContent=['Sure?','Wrong button','Think again','Again?'][k%4];n.style.transform=`translate(${Math.random()*160-80}px,${Math.random()*60}px)`;y.style.scale=1+.12*Math.min(k++,6)};
+y.onclick=()=>{mode='fire';show('<h1>I knew it. Forever.</h1>');next(()=>{mode='fire';end()})}}
+function end(){mode='fire';const on=[1,3,5,6,7,8,9,10,11,12,13,14,16,17,18,22];let j=0;show(`<div class="heart">${Array.from({length:25},(_,i)=>on.includes(i)?ph(j++):'<div></div>').join('')}</div>`);
+next(()=>{mode='fire';show(`<div class="letter">Dear Adil,<br><br>Aap meri sab se pyaari yaad bhi hain aur sab se khoobsurat dua bhi. Pehli mulaqat se aaj tak, aap ke saath har lamha khaas raha hai.<br><br>Allah aap ko sehat, sukoon aur dher saari kamyabi de, aur humare dilon mein muhabbat har din barhati rahe. 2027 mein aur mulaqatein, aur hansi, aur hum.<br><br>Happy New Year.<br><br>Yours always,<br>Yashfa</div>`);next(()=>{mode='';lock()},'Watch again')},'Open my letter')}
+const snd=document.createElement('button');snd.id='snd';snd.textContent='♫';snd.setAttribute('aria-label','Music on or off');snd.onclick=()=>{if(au.paused){au.dataset.off='';au.play()}else{au.dataset.off='1';au.pause()}};document.body.append(snd);
+lock();
+</script>
